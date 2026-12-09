@@ -5,7 +5,15 @@ export interface PaintColor {
   price: number;
 }
 
-export interface CartItem {
-  paintId: string;
-  quantity: number;
+export interface Surface {
+  id: string;
+  label: string;
+  /** Natural-language object prompt for `e_gen_recolor`. */
+  prompt: string;
+}
+
+export interface UploadedImage {
+  publicId: string;
+  width: number;
+  height: number;
 }

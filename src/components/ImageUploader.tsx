@@ -1,106 +1,93 @@
-import React, { useState, useRef } from 'react';
-import { Upload, Image as ImageIcon } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { Image as ImageIcon, Upload } from 'lucide-react';
 
 interface ImageUploaderProps {
   onImageUpload: (file: File) => void;
   isLoading: boolean;
+  /** Show a compact "replace photo" bar once a photo is uploaded (saves space on phones). */
+  compact?: boolean;
 }
 
-const ImageUploader: React.FC<ImageUploaderProps> = ({ onImageUpload, isLoading }) => {
+export default function ImageUploader({ onImageUpload, isLoading, compact = false }: ImageUploaderProps) {
   const [dragActive, setDragActive] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    
-    if (e.type === 'dragenter' || e.type === 'dragover') {
-      setDragActive(true);
-    } else if (e.type === 'dragleave') {
-      setDragActive(false);
-    }
+    if (e.type === 'dragenter' || e.type === 'dragover') setDragActive(true);
+    else if (e.type === 'dragleave') setDragActive(false);
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      onImageUpload(e.dataTransfer.files[0]);
-    }
+    const file = e.dataTransfer.files?.[0];
+    if (file && !isLoading) onImageUpload(file);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    e.preventDefault();
-    
-    if (e.target.files && e.target.files[0]) {
-      onImageUpload(e.target.files[0]);
-    }
+    const file = e.target.files?.[0];
+    if (file) onImageUpload(file);
+    e.target.value = ''; // allow re-selecting the same file
   };
 
-  const onButtonClick = () => {
-    if (inputRef.current) {
-      inputRef.current.click();
-    }
-  };
+  const openPicker = () => inputRef.current?.click();
+
+  const spinner = (
+    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden="true" />
+  );
 
   return (
-    <div 
-      className={`relative border-2 border-dashed rounded-lg p-8 text-center ${
-        dragActive ? 'border-indigo-600 bg-indigo-50' : 'border-gray-300'
-      }`}
+    <div
+      className={`rounded-xl border-2 border-dashed text-center transition ${
+        dragActive ? 'border-indigo-600 bg-indigo-50' : 'border-gray-300 bg-white'
+      } ${compact ? 'p-3' : 'p-6 sm:p-8'}`}
       onDragEnter={handleDrag}
       onDragLeave={handleDrag}
       onDragOver={handleDrag}
       onDrop={handleDrop}
     >
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        onChange={handleChange}
-        className="hidden"
-      />
-      
-      <div className="flex flex-col items-center justify-center space-y-4">
-        <div className="p-4 bg-indigo-100 rounded-full">
-          <ImageIcon className="h-10 w-10 text-indigo-600" />
+      <input ref={inputRef} type="file" accept="image/*" onChange={handleChange} className="hidden" />
+
+      {compact ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-gray-600">Want to try a different room?</p>
+          <button
+            type="button"
+            onClick={openPicker}
+            disabled={isLoading}
+            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md bg-indigo-600 px-4 text-sm text-white transition hover:bg-indigo-700 disabled:opacity-50"
+          >
+            {isLoading ? spinner : <Upload className="h-4 w-4" />}
+            {isLoading ? 'Uploading…' : 'Replace photo'}
+          </button>
         </div>
-        <div>
-          <p className="text-lg font-medium text-gray-700">
-            Drag and drop your room photo here
-          </p>
-          <p className="text-sm text-gray-500 mt-1">
-            or click to browse from your device
-          </p>
+      ) : (
+        <div className="flex flex-col items-center justify-center gap-4">
+          <div className="rounded-full bg-indigo-100 p-4">
+            <ImageIcon className="h-10 w-10 text-indigo-600" />
+          </div>
+          <div>
+            <p className="text-base font-medium text-gray-700 sm:text-lg">
+              <span className="pointer-coarse:hidden">Drag and drop your room photo here</span>
+              <span className="hidden pointer-coarse:inline">Take or choose a photo of your room</span>
+            </p>
+            <p className="mt-1 text-sm text-gray-500 pointer-coarse:hidden">or browse from your device</p>
+          </div>
+          <button
+            type="button"
+            onClick={openPicker}
+            disabled={isLoading}
+            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md bg-indigo-600 px-5 text-white transition hover:bg-indigo-700 disabled:opacity-50"
+          >
+            {isLoading ? spinner : <Upload className="h-4 w-4" />}
+            {isLoading ? 'Uploading…' : 'Upload image'}
+          </button>
+          <p className="text-xs text-gray-500">JPG, PNG, WEBP or HEIC, up to 10 MB</p>
         </div>
-        <button
-          onClick={onButtonClick}
-          disabled={isLoading}
-          className="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition disabled:opacity-50"
-        >
-          {isLoading ? (
-            <>
-              <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-              Processing...
-            </>
-          ) : (
-            <>
-              <Upload className="h-4 w-4 mr-2" />
-              Upload Image
-            </>
-          )}
-        </button>
-        <p className="text-xs text-gray-500 mt-2">
-          Supports any image format: e.g. JPG, PNG, WEBP
-        </p>
-      </div>
+      )}
     </div>
   );
-};
-
-export default ImageUploader;
+}

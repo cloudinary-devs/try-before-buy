@@ -1,74 +1,65 @@
-import React from 'react';
-import { Facebook, Twitter, Instagram, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
 
-const Footer: React.FC = () => {
+// lucide-react 1.x removed brand logos, so social links are text labels.
+const socialLinks = ['Facebook', 'Instagram', 'Pinterest'];
+
+export default function Footer() {
   return (
     <footer className="bg-gray-800 text-white">
-      <div className="container mx-auto px-4 py-10">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <h3 className="text-xl font-bold mb-4">ColorVision</h3>
-            <p className="text-gray-300">
-              Transform your space with confidence using our virtual paint visualizer.
-            </p>
+            <h3 className="mb-4 text-xl font-bold">ColorVision</h3>
+            <p className="text-gray-300">Transform your space with confidence using our virtual paint visualizer.</p>
           </div>
-          
+
           <div>
-            <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
+            <h4 className="mb-4 text-lg font-semibold">Quick Links</h4>
             <ul className="space-y-2">
-              <li><a href="#" className="text-gray-300 hover:text-white">Home</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-white">Shop</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-white">Gallery</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-white">About Us</a></li>
+              {['Home', 'Shop', 'Gallery', 'About Us'].map((label) => (
+                <li key={label}><a href="#" className="text-gray-300 hover:text-white">{label}</a></li>
+              ))}
             </ul>
           </div>
-          
+
           <div>
-            <h4 className="text-lg font-semibold mb-4">Customer Service</h4>
+            <h4 className="mb-4 text-lg font-semibold">Customer Service</h4>
             <ul className="space-y-2">
-              <li><a href="#" className="text-gray-300 hover:text-white">Contact Us</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-white">FAQs</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-white">Shipping & Returns</a></li>
-              <li><a href="#" className="text-gray-300 hover:text-white">Privacy Policy</a></li>
+              {['Contact Us', 'FAQs', 'Shipping & Returns', 'Privacy Policy'].map((label) => (
+                <li key={label}><a href="#" className="text-gray-300 hover:text-white">{label}</a></li>
+              ))}
             </ul>
           </div>
-          
+
           <div>
-            <h4 className="text-lg font-semibold mb-4">Connect With Us</h4>
-            <div className="flex space-x-4 mb-4">
-              <a href="#" className="text-gray-300 hover:text-white">
-                <Facebook className="h-6 w-6" />
-              </a>
-              <a href="#" className="text-gray-300 hover:text-white">
-                <Twitter className="h-6 w-6" />
-              </a>
-              <a href="#" className="text-gray-300 hover:text-white">
-                <Instagram className="h-6 w-6" />
-              </a>
-              <a href="#" className="text-gray-300 hover:text-white">
+            <h4 className="mb-4 text-lg font-semibold">Connect With Us</h4>
+            <div className="mb-4 flex flex-wrap gap-x-4 gap-y-2">
+              {socialLinks.map((label) => (
+                <a key={label} href="#" className="text-gray-300 hover:text-white">{label}</a>
+              ))}
+              <a href="#" className="text-gray-300 hover:text-white" aria-label="Email us">
                 <Mail className="h-6 w-6" />
               </a>
             </div>
-            <p className="text-gray-300">Subscribe to our newsletter</p>
-            <div className="mt-2 flex">
-              <input 
-                type="email" 
-                placeholder="Your email" 
-                className="px-4 py-2 w-full text-gray-800 rounded-l-md focus:outline-none"
+            <label htmlFor="newsletter-email" className="text-gray-300">Subscribe to our newsletter</label>
+            <form className="mt-2 flex" onSubmit={(e) => e.preventDefault()}>
+              <input
+                id="newsletter-email"
+                type="email"
+                placeholder="Your email"
+                className="w-full min-w-0 rounded-l-md bg-white px-4 py-2 text-gray-800 focus:outline-hidden"
               />
-              <button className="bg-indigo-600 px-4 py-2 rounded-r-md hover:bg-indigo-700 transition">
+              <button type="submit" className="cursor-pointer rounded-r-md bg-indigo-600 px-4 py-2 transition hover:bg-indigo-700">
                 Subscribe
               </button>
-            </div>
+            </form>
           </div>
         </div>
-        
-        <div className="border-t border-gray-700 mt-8 pt-6 text-center text-gray-300">
+
+        <div className="mt-8 border-t border-gray-700 pt-6 text-center text-gray-300">
           <p>&copy; {new Date().getFullYear()} ColorVision. All rights reserved.</p>
         </div>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}
